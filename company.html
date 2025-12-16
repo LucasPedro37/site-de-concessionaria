@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Motors | Concessionária Premium</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Configuração do Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            light: '#60A5FA',
+                            DEFAULT: '#2563EB', // Azul principal
+                            dark: '#1E40AF',
+                            accent: '#1D4ED8',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'slide-up': 'slideUp 0.8s ease-out forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos Customizados */
+        body {
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-animated {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            z-index: 1;
+        }
+
+        .btn-animated::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+            z-index: -1;
+        }
+
+        .btn-animated:hover::before {
+            left: 100%;
+        }
+
+        .btn-animated:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        .car-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .car-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .car-image-container {
+            overflow: hidden;
+        }
+
+        .car-image-container img {
+            transition: transform 0.6s ease;
+        }
+
+        .car-card:hover .car-image-container img {
+            transform: scale(1.1);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased">
+
+    <!-- Navegação -->
+    <nav class="fixed w-full z-50 glass shadow-sm transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <div class="bg-brand text-white p-2 rounded-lg">
+                        <i class="fas fa-car-side text-2xl"></i>
+                    </div>
+                    <span class="font-bold text-2xl text-gray-900 tracking-tight">Company<span class="text-brand">Motors</span></span>
+                </div>
+
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#home" class="text-gray-600 hover:text-brand font-medium transition duration-300">Início</a>
+                    <a href="#estoque" class="text-gray-600 hover:text-brand font-medium transition duration-300">Estoque</a>
+                    <a href="#sobre" class="text-gray-600 hover:text-brand font-medium transition duration-300">Sobre</a>
+                    <div class="flex items-center gap-2">
+                        <span id="connection-status" class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" title="Status da Conexão"></span>
+                        <a href="#contato" class="btn-animated bg-brand text-white px-6 py-2 rounded-full font-bold shadow-md">
+                            Fale Conosco
+                        </a>
+                    </div>
+                </div>
+
+                <div class="md:hidden flex items-center gap-4">
+                    <span id="connection-status-mobile" class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+                    <button id="mobile-menu-btn" class="text-gray-600 hover:text-brand focus:outline-none">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#home" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-brand hover:bg-blue-50">Início</a>
+                <a href="#estoque" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-brand hover:bg-blue-50">Estoque</a>
+                <a href="#sobre" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-brand hover:bg-blue-50">Sobre</a>
+                <a href="#contato" class="block px-3 py-2 rounded-md text-base font-medium text-brand font-bold hover:bg-blue-50">Fale Conosco</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative pt-20 pb-12 lg:pt-32 lg:pb-28 overflow-hidden">
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-blue-100 opacity-50 blur-3xl animate-pulse-slow"></div>
+        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-blue-200 opacity-40 blur-3xl"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="lg:grid lg:grid-cols-12 lg:gap-8 items-center">
+                <div class="sm:text-center md:max-w-2xl md:mx-auto lg:col-span-6 lg:text-left reveal active">
+                    <h1 class="text-4xl tracking-tight font-extrabold text-gray-900 sm:text-5xl md:text-6xl lg:text-5xl xl:text-6xl">
+                        A chave para o seu <br>
+                        <span class="text-brand">sonho sobre rodas</span>
+                    </h1>
+                    <p class="mt-3 text-base text-gray-500 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
+                        Na Company Motors, unimos tecnologia, conforto e as melhores ofertas do mercado. Encontre o veículo perfeito para o seu estilo de vida.
+                    </p>
+                    <div class="mt-8 sm:max-w-lg sm:mx-auto sm:text-center lg:text-left lg:mx-0 flex flex-col sm:flex-row gap-4">
+                        <a href="#estoque" class="btn-animated w-full sm:w-auto flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-full text-white bg-brand md:py-4 md:text-lg md:px-10 shadow-lg shadow-blue-500/30">
+                            Ver Veículos
+                            <i class="fas fa-arrow-right ml-2 animate-bounce-x"></i>
+                        </a>
+                        <a href="#contato" class="w-full sm:w-auto flex items-center justify-center px-8 py-3 border-2 border-brand text-base font-medium rounded-full text-brand bg-transparent hover:bg-blue-50 md:py-4 md:text-lg md:px-10 transition-colors duration-300">
+                            Contato Rápido
+                        </a>
+                    </div>
+                    
+                    <div class="mt-10 grid grid-cols-3 gap-4 border-t border-gray-200 pt-6">
+                        <div>
+                            <p class="text-3xl font-bold text-gray-900">500+</p>
+                            <p class="text-sm text-gray-500">Carros Vendidos</p>
+                        </div>
+                        <div>
+                            <p class="text-3xl font-bold text-gray-900">100%</p>
+                            <p class="text-sm text-gray-500">Satisfação</p>
+                        </div>
+                        <div>
+                            <p class="text-3xl font-bold text-gray-900">10 Anos</p>
+                            <p class="text-sm text-gray-500">De Mercado</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-12 relative sm:max-w-lg sm:mx-auto lg:mt-0 lg:max-w-none lg:mx-0 lg:col-span-6 lg:flex lg:items-center reveal">
+                    <div class="relative mx-auto w-full rounded-lg lg:max-w-md animate-float">
+                        <img class="w-full drop-shadow-2xl" src="https://images.unsplash.com/photo-1583121274602-3e2820c69888?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Carro Esportivo Azul">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Estoque Section -->
+    <section id="estoque" class="py-16 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 reveal">
+                <h2 class="text-base text-brand font-semibold tracking-wide uppercase">Nosso Estoque</h2>
+                <div class="flex items-center justify-center gap-3">
+                    <p class="mt-2 text-3xl leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+                        Destaques da Semana
+                    </p>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 animate-pulse">
+                        ● Ao Vivo
+                    </span>
+                </div>
+                <p class="mt-4 max-w-2xl text-xl text-gray-500 mx-auto">
+                    Veículos inspecionados, revisados e prontos para rodar.
+                </p>
+            </div>
+
+            <!-- Grid de Carros (Carregado via JS) -->
+            <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3 min-h-[400px]" id="car-grid">
+                <!-- Skeleton Loader -->
+                <div class="col-span-3 flex flex-col items-center justify-center text-gray-400">
+                    <i class="fas fa-circle-notch fa-spin text-4xl text-brand mb-4"></i>
+                    <p>Carregando estoque em tempo real...</p>
+                </div>
+            </div>
+            
+            <div class="mt-12 text-center">
+                <button class="text-brand font-semibold hover:text-blue-800 transition flex items-center mx-auto gap-2">
+                    Ver todo o estoque <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Por que nos escolher -->
+    <section id="sobre" class="py-16 bg-blue-900 text-white relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden opacity-10">
+             <i class="fas fa-car absolute -top-10 -left-10 text-9xl"></i>
+             <i class="fas fa-cog absolute bottom-10 right-10 text-9xl animate-spin-slow"></i>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-12 reveal">
+                <h2 class="text-3xl font-bold">Por que escolher a Company Motors?</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                <div class="p-6 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/20 transition duration-300 reveal">
+                    <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl shadow-lg shadow-blue-500/50">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Garantia Total</h3>
+                    <p class="text-blue-100">Todos os nossos veículos possuem garantia de motor e câmbio por 1 ano.</p>
+                </div>
+                
+                <div class="p-6 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/20 transition duration-300 reveal">
+                    <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl shadow-lg shadow-blue-500/50">
+                        <i class="fas fa-hand-holding-usd"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Financiamento Fácil</h3>
+                    <p class="text-blue-100">Aprovação de crédito na hora com as melhores taxas do mercado.</p>
+                </div>
+                
+                <div class="p-6 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 hover:bg-white/20 transition duration-300 reveal">
+                    <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl shadow-lg shadow-blue-500/50">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Revisão Completa</h3>
+                    <p class="text-blue-100">Carros inspecionados em mais de 100 itens antes da venda.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contato Section -->
+    <section id="contato" class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Informações -->
+                <div class="reveal">
+                    <h2 class="text-3xl font-extrabold text-gray-900 mb-6">Entre em Contato</h2>
+                    <p class="text-lg text-gray-500 mb-8">
+                        Estamos prontos para atender você. Visite nossa loja, ligue ou mande uma mensagem.
+                    </p>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-center group cursor-pointer">
+                            <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-brand shadow-md group-hover:bg-brand group-hover:text-white transition duration-300">
+                                <i class="fas fa-map-marker-alt text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-500">Endereço</p>
+                                <p class="text-lg font-bold text-gray-900 group-hover:text-brand transition">Av. das Nações, 1000, São Paulo - SP</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center group cursor-pointer" onclick="copiarTelefone()">
+                            <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-brand shadow-md group-hover:bg-brand group-hover:text-white transition duration-300">
+                                <i class="fas fa-phone-alt text-xl animate-pulse"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-500">Telefone</p>
+                                <p class="text-lg font-bold text-gray-900 group-hover:text-brand transition">(11) 99999-9999</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center group cursor-pointer">
+                            <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-brand shadow-md group-hover:bg-brand group-hover:text-white transition duration-300">
+                                <i class="fas fa-envelope text-xl"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-gray-500">Email</p>
+                                <p class="text-lg font-bold text-gray-900 group-hover:text-brand transition">contato@companymotors.com.br</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulário -->
+                <div class="bg-white rounded-2xl shadow-xl p-8 border-t-4 border-brand reveal">
+                    <form id="contact-form">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2" for="nome">Nome Completo</label>
+                            <input class="w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition" id="nome" type="text" placeholder="Seu nome" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2" for="telefone">Telefone</label>
+                            <input class="w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition" id="telefone" type="tel" placeholder="(XX) XXXXX-XXXX" required>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-bold mb-2" for="mensagem">Mensagem</label>
+                            <textarea class="w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition" id="mensagem" rows="4" placeholder="Estou interessado no carro..."></textarea>
+                        </div>
+                        <button type="submit" class="w-full btn-animated bg-brand text-white font-bold py-3 px-4 rounded-xl shadow-lg text-lg">
+                            Enviar Mensagem
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-300 py-8 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center">
+            <div class="mb-4 md:mb-0">
+                <span class="font-bold text-xl text-white">Company<span class="text-brand">Motors</span></span>
+                <p class="text-sm mt-1">&copy; 2024 Todos os direitos reservados.</p>
+            </div>
+            <div class="flex space-x-6 text-sm">
+                <a href="#" class="hover:text-white transition">Política de Privacidade</a>
+                <a href="#" class="hover:text-white transition">Termos de Uso</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal de Sucesso (Toast) -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-green-500 text-white px-6 py-4 rounded-lg shadow-2xl transform translate-y-24 transition-transform duration-300 z-50 flex items-center gap-3">
+        <i class="fas fa-check-circle text-xl"></i>
+        <div>
+            <h4 class="font-bold">Sucesso!</h4>
+            <p class="text-sm" id="toast-message">Mensagem enviada.</p>
+        </div>
+    </div>
+
+    <!-- Scripts (Backend Integration) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, getDocs, setDoc, doc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        // Configuração do Firebase
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Elementos de UI
+        const statusDot = document.getElementById('connection-status');
+        const statusDotMobile = document.getElementById('connection-status-mobile');
+        const carGrid = document.getElementById('car-grid');
+        const contactForm = document.getElementById('contact-form');
+
+        // Estado do Usuário
+        let currentUser = null;
+
+        // Inicialização
+        async function init() {
+            try {
+                // Autenticação (Uso do token customizado ou fallback para anônimo)
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                    console.log("Autenticado com token customizado.");
+                } else {
+                    await signInAnonymously(auth);
+                    console.log("Autenticação anônima realizada.");
+                }
+                
+                // Configura o listener de estado para garantir que as operações de DB só iniciem após o login
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        // Atualiza indicador visual de conexão
+                        statusDot.classList.remove('bg-red-500');
+                        statusDot.classList.add('bg-green-500');
+                        statusDotMobile.classList.remove('bg-red-500');
+                        statusDotMobile.classList.add('bg-green-500');
+                        
+                        // Inicializa funcionalidades
+                        initializeInventory();
+                        setupContactForm();
+                    } else {
+                        console.error("Falha na autenticação. Verifique as regras do Firebase.");
+                    }
+                });
+
+            } catch (error) {
+                console.error("Erro fatal na inicialização:", error);
+                showToast("Erro fatal de conexão. Recarregue a página.");
+            }
+        }
+
+        // --- Módulo de Estoque (Inventory) ---
+        async function initializeInventory() {
+            const inventoryRef = collection(db, 'artifacts', appId, 'public', 'data', 'inventory');
+            
+            // Verifica se precisamos semear o banco de dados (Primeira execução)
+            // Esta chamada só ocorre após a autenticação ser confirmada
+            const snapshot = await getDocs(inventoryRef);
+            if (snapshot.empty) {
+                await seedDatabase(inventoryRef);
+            }
+
+            // Escuta em tempo real (Real-time listener)
+            onSnapshot(query(inventoryRef), (snapshot) => {
+                carGrid.innerHTML = ''; // Limpa grid
+                
+                if (snapshot.empty) {
+                    carGrid.innerHTML = '<p class="col-span-3 text-center text-gray-500">Nenhum veículo encontrado.</p>';
+                    return;
+                }
+
+                snapshot.forEach(doc => {
+                    const car = doc.data();
+                    const carCard = createCarCard(car);
+                    carGrid.innerHTML += carCard;
+                });
+
+                // Re-aplica animações de scroll
+                // Nota: Em uma app real React/Angular isso seria automático, aqui forçamos o update
+                const newCards = document.querySelectorAll('.car-card');
+                newCards.forEach(card => card.classList.add('reveal', 'active'));
+            }, (error) => {
+                console.error("Erro ao ler estoque:", error);
+                carGrid.innerHTML = '<p class="col-span-3 text-center text-red-500">Erro ao carregar estoque.</p>';
+            });
+        }
+
+        // Função para criar dados iniciais (Seed)
+        async function seedDatabase(ref) {
+            const initialCars = [
+                {
+                    name: "Chevrolet Camaro",
+                    model: "2.0 Turbo SS",
+                    price: "R$ 290.000",
+                    year: "2023",
+                    km: "5.000km",
+                    fuel: "Gasolina",
+                    image: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    tag: "NOVO",
+                    tagColor: "bg-brand"
+                },
+                {
+                    name: "Porsche Macan",
+                    model: "3.0 V6 S AWD",
+                    price: "R$ 450.000",
+                    year: "2022",
+                    km: "12.000km",
+                    fuel: "Gasolina",
+                    image: "https://images.unsplash.com/photo-1533473359331-0135ef1bcfb0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                },
+                {
+                    name: "Tesla Model 3",
+                    model: "Long Range AWD",
+                    price: "R$ 310.000",
+                    year: "2024",
+                    km: "0km",
+                    fuel: "Elétrico",
+                    image: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    tag: "OFERTA",
+                    tagColor: "bg-green-500"
+                }
+            ];
+
+            // Adiciona um por um
+            for (const car of initialCars) {
+                await addDoc(ref, car);
+            }
+        }
+
+        function createCarCard(car) {
+            const tagHtml = car.tag ? 
+                `<span class="absolute top-3 right-3 ${car.tagColor || 'bg-brand'} text-white text-xs font-bold px-3 py-1 rounded-full z-10">${car.tag}</span>` : '';
+            
+            return `
+                <div class="car-card bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 reveal active">
+                    <div class="car-image-container h-48 w-full relative">
+                        ${tagHtml}
+                        <img class="w-full h-full object-cover" src="${car.image}" alt="${car.name}" onerror="this.src='https://placehold.co/600x400?text=Carro'">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-900">${car.name}</h3>
+                                <p class="text-sm text-gray-500">${car.model}</p>
+                            </div>
+                            <span class="text-brand font-bold text-lg">${car.price}</span>
+                        </div>
+                        <div class="mt-4 flex items-center text-sm text-gray-500 justify-between border-t border-gray-100 pt-4">
+                            <span><i class="fas fa-calendar-alt mr-1"></i> ${car.year}</span>
+                            <span><i class="fas fa-tachometer-alt mr-1"></i> ${car.km}</span>
+                            <span><i class="fas fa-gas-pump mr-1"></i> ${car.fuel}</span>
+                        </div>
+                        <button onclick="window.showInterest('${car.name}')" class="mt-6 w-full btn-animated bg-brand text-white font-bold py-2 px-4 rounded-xl shadow-md hover:bg-blue-700">
+                            Tenho Interesse
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Módulo de Contato (Leads) ---
+        function setupContactForm() {
+            contactForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const btn = e.target.querySelector('button');
+                const originalText = btn.innerText;
+                
+                // Feedback visual de carregamento
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enviando...';
+                btn.classList.add('opacity-75');
+                btn.disabled = true;
+
+                const name = document.getElementById('nome').value;
+                const phone = document.getElementById('telefone').value;
+                const message = document.getElementById('mensagem').value;
+
+                try {
+                    // Salva no Firestore
+                    await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'leads'), {
+                        name: name,
+                        phone: phone,
+                        message: message,
+                        createdAt: new Date().toISOString(),
+                        userId: currentUser.uid // Para fins de auditoria
+                    });
+
+                    showToast("Recebemos sua mensagem! Entraremos em contato em breve.");
+                    e.target.reset();
+
+                } catch (error) {
+                    console.error("Erro ao enviar:", error);
+                    showToast("Erro ao enviar mensagem. Tente novamente.");
+                } finally {
+                    btn.innerHTML = originalText;
+                    btn.classList.remove('opacity-75');
+                    btn.disabled = false;
+                }
+            });
+        }
+
+        // Iniciar
+        init();
+
+        // Tornar funções globais para usar no HTML (onclick)
+        window.showInterest = function(carName) {
+            const msgInput = document.getElementById('mensagem');
+            msgInput.value = `Olá, tenho interesse no veículo ${carName}. Gostaria de mais informações.`;
+            document.getElementById('contato').scrollIntoView({ behavior: 'smooth' });
+            msgInput.focus();
+        };
+
+        window.showToast = function(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = message;
+            toast.classList.remove('translate-y-24');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-24');
+            }, 3000);
+        };
+        
+        // Scripts visuais auxiliares (Menu, Scroll) permanecem
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+        btn.addEventListener('click', () => { menu.classList.toggle('hidden'); });
+
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) navbar.classList.add('shadow-md');
+            else navbar.classList.remove('shadow-md');
+        });
+
+        // Scroll Reveal simples
+        const revealElements = document.querySelectorAll('.reveal');
+        function reveal() {
+            var windowHeight = window.innerHeight;
+            var elementVisible = 150;
+            for (var i = 0; i < revealElements.length; i++) {
+                var elementTop = revealElements[i].getBoundingClientRect().top;
+                if (elementTop < windowHeight - elementVisible) {
+                    revealElements[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        reveal();
+        
+        window.copiarTelefone = function() {
+             // Lógica simplificada de cópia
+             navigator.clipboard.writeText("(11) 99999-9999");
+             showToast("Telefone copiado!");
+        };
+    </script>
+</body>
+</html>
